@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "name": "mc-server-pack",
+  "version": "0.1.0",
+  "updated": "2026-12-25",
+  "minecraft": "26.4.1",
+  "fabricLoader": "0.20.1",
+  "client": {
+    "mods": [
+      {
+        "file": "fabric-api-0.170.1+26.4.1.jar",
+        "projectId": "P7dR8mSH",
+        "version": "0.170.1+26.4.1",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+        "sha1": "d78a69488620b6a8b3cd890c750adc2ebd03b312",
+        "size": 1846734,
+        "side": "client",
+        "note": "Fabric API 前置库"
+      },
+      {
+        "file": "sodium-fabric-0.9.4+mc26.4.jar",
+        "projectId": "AANobbMI",
+        "version": "mc26.4-0.9.4-fabric",
+        "url": "https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar",
+        "sha1": "db5d21e783f2cf8d8beaaca2e4e41acf39368463",
+        "size": 2228088,
+        "side": "client",
+        "note": "钠 渲染优化"
+      },
+      {
+        "file": "iris-fabric-1.12.5+mc26.4.1.jar",
+        "projectId": "YL57xq9U",
+        "version": "1.12.5+26.4.1-fabric",
+        "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/nBF8yX1c/iris-fabric-1.12.5%2Bmc26.4.1.jar",
+        "sha1": "add77f9aecc9426eb8ed566d90115a2b88c672fa",
+        "size": 3358877,
+        "side": "client",
+        "note": "Iris 光影加载器"
+      },
+      {
+        "file": "entity_model_features-3.3.16-26.4-fabric.jar",
+        "projectId": "4I1XuqiY",
+        "version": "3.3.16-fabric-26.4",
+        "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/FkjrJvB8/entity_model_features-3.3.16-26.4-fabric.jar",
+        "sha1": "9e17fe25d9e111e61db77ac239840a969f8a3ab3",
+        "size": 686204,
+        "side": "client",
+        "note": "实体模型特性，Fresh Animations 依赖"
+      },
+      {
+        "file": "entity_texture_features-7.2.10-26.4-fabric.jar",
+        "projectId": "BVzZfTc1",
+        "version": "7.2.10-fabric-26.4",
+        "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/LHoVj4ck/entity_texture_features-7.2.10-26.4-fabric.jar",
+        "sha1": "a0ff10af8c75d502c4bd0cf4c87504587f3daec5",
+        "size": 831071,
+        "side": "client",
+        "note": "实体纹理特性，Fresh Animations 依赖"
+      },
+      {
+        "file": "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "projectId": "uCdwusMi",
+        "version": "3.4.1-26.4",
+        "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/6z84fgxm/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "sha1": "4e1e909082625634e6600139dae522cef342d940",
+        "size": 29730037,
+        "side": "client",
+        "note": "遥远的地平线。官方只标 26.4，需配合下方 overrides 里的依赖覆盖文件才能在 26.4.1 加载"
+      }
+    ],
+    "resourcepacks": [
+      {
+        "file": "FreshAnimations_v1.11.2_26.1+.zip",
+        "projectId": "50dA9Sha",
+        "version": "1.11.2",
+        "url": "https://cdn.modrinth.com/data/50dA9Sha/versions/xfE3qfr5/FreshAnimations_v1.11.2_26.1%2B.zip",
+        "sha1": "8176a3c13963aac2adc1f12214ceabfc45127ab2",
+        "size": 778725,
+        "side": "client",
+        "note": "动物动画材质包"
+      }
+    ],
+    "shaderpacks": [
+      {
+        "file": "ComplementaryReimagined_r5.10.1.zip",
+        "projectId": "HVnmMxH1",
+        "version": "r5.10.1",
+        "url": "https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip",
+        "sha1": "7fc947d1e7032616e39d6adf8a7c5e6fc171b807",
+        "size": 567666,
+        "side": "client",
+        "note": "默认光影"
+      },
+      {
+        "file": "BSL_v10.1.10.zip",
+        "projectId": "Q1vvjJYV",
+        "version": "10.1.10",
+        "url": "https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip",
+        "sha1": "c9e4e5a1b3be923201347335a8e3fbd152b4147e",
+        "size": 1137708,
+        "side": "client",
+        "note": "备选光影"
+      },
+      {
+        "file": "photon_v1.4.zip",
+        "projectId": "lLqFfGNs",
+        "version": "v1.4",
+        "url": "https://cdn.modrinth.com/data/lLqFfGNs/versions/BnGklH5y/photon_v1.4.zip",
+        "sha1": "96c7730f5891a42e39bbf1f0f5a98fa99628a7fe",
+        "size": 3857333,
+        "side": "client",
+        "note": "备选光影，官方未标 26.4.1"
+      }
+    ]
+  },
+  "server": {
+    "mods": []
+  },
+  "overrides": [
+    {
+      "path": "config/fabric_loader_dependencies.json",
+      "sha1": "695145a3c6cc187aac2e595124c233b50aaebcbe",
+      "content": {
+        "version": 1,
+        "overrides": {
+          "distanthorizons": {
+            "depends": {
+              "fabricloader": ">=0.20.1",
+              "fabric-api-base": "*",
+              "fabric-lifecycle-events-v1": "*",
+              "fabric-resource-loader-v0": "*",
+              "minecraft": ">=26.4 <26.5",
+              "java": ">=25"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
