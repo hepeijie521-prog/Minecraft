@@ -1,14 +1,24 @@
 {
-  "schema": 1,
+  "schema": 2,
   "name": "mc-server-pack",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "updated": "2026-12-25",
   "minecraft": "26.4.1",
   "fabricLoader": "0.20.1",
+  "groups": [
+    {"id": "sodium", "category": "画面", "name": "钠（提升帧数）", "desc": "推荐所有人装", "default": true},
+    {"id": "shaders", "category": "画面", "name": "光影", "desc": "画面更好看，需要独立显卡，会自动带上钠", "default": true, "requires": ["sodium"]},
+    {"id": "animations", "category": "画面", "name": "动物动画", "desc": "动物和生物动作更生动", "default": true},
+    {"id": "horizons", "category": "画面", "name": "超远视距", "desc": "吃内存和显卡，电脑好再选", "default": false},
+    {"id": "sorting", "category": "辅助", "name": "一键整理背包", "desc": "整理背包和箱子", "default": true},
+    {"id": "jade", "category": "辅助", "name": "方块生物信息", "desc": "准星指着就显示名字", "default": true},
+    {"id": "maps", "category": "辅助", "name": "小地图和世界地图", "desc": "防迷路", "default": true}
+  ],
   "client": {
     "mods": [
       {
         "file": "fabric-api-0.170.1+26.4.1.jar",
+        "group": "core",
         "projectId": "P7dR8mSH",
         "version": "0.170.1+26.4.1",
         "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
@@ -19,6 +29,7 @@
       },
       {
         "file": "sodium-fabric-0.9.4+mc26.4.jar",
+        "group": "sodium",
         "projectId": "AANobbMI",
         "version": "mc26.4-0.9.4-fabric",
         "url": "https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar",
@@ -29,6 +40,7 @@
       },
       {
         "file": "iris-fabric-1.12.5+mc26.4.1.jar",
+        "group": "shaders",
         "projectId": "YL57xq9U",
         "version": "1.12.5+26.4.1-fabric",
         "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/nBF8yX1c/iris-fabric-1.12.5%2Bmc26.4.1.jar",
@@ -39,6 +51,7 @@
       },
       {
         "file": "entity_model_features-3.3.16-26.4-fabric.jar",
+        "group": "animations",
         "projectId": "4I1XuqiY",
         "version": "3.3.16-fabric-26.4",
         "url": "https://cdn.modrinth.com/data/4I1XuqiY/versions/FkjrJvB8/entity_model_features-3.3.16-26.4-fabric.jar",
@@ -49,6 +62,7 @@
       },
       {
         "file": "entity_texture_features-7.2.10-26.4-fabric.jar",
+        "group": "animations",
         "projectId": "BVzZfTc1",
         "version": "7.2.10-fabric-26.4",
         "url": "https://cdn.modrinth.com/data/BVzZfTc1/versions/LHoVj4ck/entity_texture_features-7.2.10-26.4-fabric.jar",
@@ -59,6 +73,7 @@
       },
       {
         "file": "DistantHorizons-3.5.0-26.4.1-fabric-neoforge.jar",
+        "group": "horizons",
         "projectId": "uCdwusMi",
         "version": "3.5.0-26.4.1",
         "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/uKIztHql/DistantHorizons-3.5.0-26.4.1-fabric-neoforge.jar",
@@ -69,6 +84,7 @@
       },
       {
         "file": "FarmersDelight-26.4-3.6.32+refabricated.jar",
+        "group": "core",
         "projectId": "7vxePowz",
         "version": "26.4-3.6.32",
         "url": "https://cdn.modrinth.com/data/7vxePowz/versions/TdhT3zvl/FarmersDelight-26.4-3.6.32%2Brefabricated.jar",
@@ -79,6 +95,7 @@
       },
       {
         "file": "Ecologics-NeoFab-26.4.1-2.8.2.jar",
+        "group": "core",
         "projectId": "NCKpPR0Z",
         "version": "2.8.2-NeoFab",
         "url": "https://cdn.modrinth.com/data/NCKpPR0Z/versions/XZRJidli/Ecologics-NeoFab-26.4.1-2.8.2.jar",
@@ -89,6 +106,7 @@
       },
       {
         "file": "InventoryProfilesNext-fabric-26.4-2.3.9.jar",
+        "group": "sorting",
         "projectId": "O7RBXm3n",
         "version": "fabric-26.4-2.3.9",
         "url": "https://cdn.modrinth.com/data/O7RBXm3n/versions/Nyufk2lE/InventoryProfilesNext-fabric-26.4-2.3.9.jar",
@@ -99,6 +117,7 @@
       },
       {
         "file": "libIPN-fabric-26.4-6.10.0.jar",
+        "group": "sorting",
         "projectId": "onSQdWhM",
         "version": "fabric-26.4-6.10.0",
         "url": "https://cdn.modrinth.com/data/onSQdWhM/versions/wOBBq4h9/libIPN-fabric-26.4-6.10.0.jar",
@@ -109,6 +128,7 @@
       },
       {
         "file": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "group": "sorting",
         "projectId": "Ha28R6CL",
         "version": "1.14.4+kotlin.2.5.0",
         "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
@@ -119,6 +139,7 @@
       },
       {
         "file": "Jade-mc26.4-Fabric-26.4.3.jar",
+        "group": "jade",
         "projectId": "nvQzSEkH",
         "version": "26.4.3+fabric",
         "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/cyoM09gp/Jade-mc26.4-Fabric-26.4.3.jar",
@@ -129,6 +150,7 @@
       },
       {
         "file": "xaerominimap-fabric-26.4-26.6.4.jar",
+        "group": "maps",
         "projectId": "1bokaNcj",
         "version": "fabric-26.4-26.6.4",
         "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/RtnsXSIr/xaerominimap-fabric-26.4-26.6.4.jar",
@@ -139,6 +161,7 @@
       },
       {
         "file": "xaeroworldmap-fabric-26.4-1.47.5.jar",
+        "group": "maps",
         "projectId": "NcUtCpym",
         "version": "fabric-26.4-1.47.5",
         "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/b2k8JmOb/xaeroworldmap-fabric-26.4-1.47.5.jar",
@@ -151,6 +174,7 @@
     "resourcepacks": [
       {
         "file": "FreshAnimations_v1.11.2_26.1+.zip",
+        "group": "animations",
         "projectId": "50dA9Sha",
         "version": "1.11.2",
         "url": "https://cdn.modrinth.com/data/50dA9Sha/versions/xfE3qfr5/FreshAnimations_v1.11.2_26.1%2B.zip",
@@ -163,6 +187,7 @@
     "shaderpacks": [
       {
         "file": "ComplementaryReimagined_r5.10.1.zip",
+        "group": "shaders",
         "projectId": "HVnmMxH1",
         "version": "r5.10.1",
         "url": "https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip",
@@ -173,6 +198,7 @@
       },
       {
         "file": "BSL_v10.1.10.zip",
+        "group": "shaders",
         "projectId": "Q1vvjJYV",
         "version": "10.1.10",
         "url": "https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip",
@@ -183,6 +209,7 @@
       },
       {
         "file": "photon_v1.4.zip",
+        "group": "shaders",
         "projectId": "lLqFfGNs",
         "version": "v1.4",
         "url": "https://cdn.modrinth.com/data/lLqFfGNs/versions/BnGklH5y/photon_v1.4.zip",

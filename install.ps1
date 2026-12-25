@@ -1,13 +1,25 @@
-﻿# 一键安装 / 更新联机客户端。可重复运行。
-param([string]$McDir = (Join-Path $env:APPDATA '.minecraft'), [switch]$Offline)
+﻿# 安装 / 更新联机客户端。可重复运行。
+#   -Check          只检查环境，输出 JSON（给智能体用）
+#   -List           只列出可选项，输出 JSON
+#   -Groups "a,b"   指定可选项；也可以是 all 或 none。不指定则沿用上次，第一次用默认
+#   -Ask            在窗口里询问可选项
+param(
+  [string]$McDir = (Join-Path $env:APPDATA '.minecraft'),
+  [string]$Groups,
+  [switch]$Ask, [switch]$Check, [switch]$List, [switch]$Offline
+)
 
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object Text.UTF8Encoding $false
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+if ($Check -or $List) { [Console]::OutputEncoding = $utf8 }
 
 $serverName = '朋友服'
-$serverAddr = '100.86.155.92:25565'
+$serverHost = '100.86.155.92'
+$serverPort = 25565
+$serverAddr = "${serverHost}:$serverPort"
 $manifestUrl = 'https://raw.githubusercontent.com/hepeijie521-prog/Minecraft/main/pack.json'
+$kinds = 'mods', 'resourcepacks', 'shaderpacks'
 
 $proxy = $null
 $inet = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
@@ -39,29 +51,92 @@ function Install-File([string]$url, [string]$dest, [string]$sha1) {
   throw "下载失败: $name。请检查网络或打开代理后，再运行一次。"
 }
 
-# 1. 清单：优先取仓库最新版，取不到就用压缩包里自带的
+# 清单：优先取仓库最新版，取不到就用本地的
 $manifestPath = Join-Path $PSScriptRoot 'pack.json'
 if (-not $Offline) {
   $tmp = Join-Path $env:TEMP ("pack-" + [guid]::NewGuid().ToString('N') + '.json')
-  if (Invoke-Download $manifestUrl $tmp) { $manifestPath = $tmp } else { Write-Host '取不到最新清单，使用本地 pack.json' }
+  if (Invoke-Download $manifestUrl $tmp) { $manifestPath = $tmp }
 }
 $pack = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($pack.schema -gt 2) { throw '清单格式更新了，请重新下载整个仓库再运行。' }
 $mc = $pack.minecraft
 $id = "$mc-Fabric"
-Write-Host "清单版本 $($pack.version)，Minecraft $mc"
+$inst = Join-Path $McDir "versions\$id"
+$stateFile = Join-Path $inst 'pack-state.json'
+$state = $null
+if (Test-Path $stateFile) { $state = Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json }
+$allGroups = @($pack.groups | ForEach-Object { $_.id })
+$saved = $null
+if ($state) {
+  if ($state.PSObject.Properties.Name -contains 'groups') { $saved = @($state.groups) } else { $saved = $allGroups }
+}
+$newGroups = @()
+if ($state -and ($state.PSObject.Properties.Name -contains 'knownGroups')) { $newGroups = @($allGroups | Where-Object { @($state.knownGroups) -notcontains $_ }) }
 
-if (-not (Test-Path (Join-Path $McDir "versions\$mc\$mc.json"))) {
-  Write-Host ''
-  Write-Host "还没有安装原版 $mc。请先打开官方启动器，把 $mc 启动一次（进到主菜单即可），关掉后再运行本脚本。" -ForegroundColor Yellow
+if ($List) {
+  [pscustomobject]@{ version = $pack.version; minecraft = $mc; required = @($pack.client.mods | Where-Object { $_.group -eq 'core' } | ForEach-Object { $_.note }); groups = $pack.groups; selected = $saved; newGroups = $newGroups } | ConvertTo-Json -Depth 5
+  exit 0
+}
+
+if ($Check) {
+  $ts = Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'
+  $tsState = $null
+  if (Test-Path $ts) { try { $tsState = (& $ts status --json | Out-String | ConvertFrom-Json).BackendState } catch {} }
+  $reach = $false
+  $c = New-Object Net.Sockets.TcpClient
+  try { $reach = $c.ConnectAsync($serverHost, $serverPort).Wait(4000) } catch {} finally { $c.Close() }
+  [pscustomobject]@{
+    packVersion      = $pack.version
+    installedVersion = $(if ($state) { $state.version } else { $null })
+    launcherReady    = (Test-Path (Join-Path $McDir 'launcher_profiles.json'))
+    vanillaInstalled = (Test-Path (Join-Path $McDir "versions\$mc\$mc.jar"))
+    gameRunning      = [bool](Get-Process javaw, Minecraft, MinecraftLauncher -ErrorAction SilentlyContinue)
+    tailscaleInstalled = (Test-Path $ts)
+    tailscaleState   = $tsState
+    serverReachable  = $reach
+    selected         = $saved
+    newGroups        = $newGroups
+  } | ConvertTo-Json
+  exit 0
+}
+
+Write-Host "清单版本 $($pack.version)，Minecraft $mc"
+if (-not (Test-Path (Join-Path $McDir 'launcher_profiles.json'))) {
+  Write-Host '还没有找到官方启动器的数据。请先安装官方启动器，打开并登录一次，关掉后再运行。' -ForegroundColor Yellow
   exit 2
 }
 
-$inst = Join-Path $McDir "versions\$id"
-foreach ($d in 'mods', 'resourcepacks', 'shaderpacks', 'config', 'PCL', 'mods-backup') {
-  New-Item -ItemType Directory -Force -Path (Join-Path $inst $d) | Out-Null
+# 决定装哪些可选项
+$selected = $saved
+if ($null -eq $selected) { $selected = @($pack.groups | Where-Object { $_.default } | ForEach-Object { $_.id }) }
+if ($Groups) {
+  if ($Groups -eq 'all') { $selected = $allGroups }
+  elseif ($Groups -eq 'none') { $selected = @() }
+  else {
+    $selected = @($Groups.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $bad = @($selected | Where-Object { $allGroups -notcontains $_ })
+    if ($bad) { throw "没有这个可选项: $($bad -join ', ')" }
+  }
+} elseif ($Ask) {
+  Write-Host ''
+  Write-Host '可选项（带 * 的是当前选择）：'
+  $i = 0
+  foreach ($g in $pack.groups) { $i++; $m = if ($selected -contains $g.id) { '*' } else { ' ' }; Write-Host " $m $i. $($g.name) - $($g.desc)" }
+  $ans = Read-Host '直接回车保持 * 项；或输入序号，如 1,2,5；输入 0 表示都不要'
+  if ($ans.Trim() -eq '0') { $selected = @() }
+  elseif ($ans.Trim()) { $selected = @($ans -split '[,，\s]+' | Where-Object { $_ -match '^\d+$' -and [int]$_ -ge 1 -and [int]$_ -le $allGroups.Count } | ForEach-Object { $allGroups[[int]$_ - 1] }) }
 }
+foreach ($g in $pack.groups) {
+  if ($selected -contains $g.id) {
+    foreach ($r in @($g.requires)) { if ($r -and ($selected -notcontains $r)) { $selected = @($selected) + $r; Write-Host "「$($g.name)」需要 $r，已一起选上" } }
+  }
+}
+$selected = @($selected)
+Write-Host "可选项: $(if ($selected) { $selected -join ', ' } else { '无' })"
 
-# 2. Fabric 加载器
+foreach ($d in $kinds + 'config', 'PCL', 'pack-backup') { New-Item -ItemType Directory -Force -Path (Join-Path $inst $d) | Out-Null }
+
+# Fabric 加载器
 Write-Host '安装 Fabric...'
 $profileTmp = Join-Path $env:TEMP ("fabric-" + [guid]::NewGuid().ToString('N') + '.json')
 if (-not (Invoke-Download "https://meta.fabricmc.net/v2/versions/loader/$mc/$($pack.fabricLoader)/profile/json" $profileTmp)) { throw '取不到 Fabric 信息，请检查网络。' }
@@ -82,42 +157,63 @@ foreach ($lib in $fp.libraries) {
 $fp.id = $id
 [IO.File]::WriteAllText((Join-Path $inst "$id.json"), ($fp | ConvertTo-Json -Depth 20), $utf8)
 
-# 3. 模组、材质、光影
-$stateFile = Join-Path $inst 'pack-state.json'
-$old = @()
-if (Test-Path $stateFile) { $old = @((Get-Content -LiteralPath $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json).mods) }
-foreach ($kind in 'mods', 'resourcepacks', 'shaderpacks') {
+# 模组、材质、光影
+$installed = @()
+foreach ($kind in $kinds) {
   Write-Host "安装 $kind..."
   foreach ($f in $pack.client.$kind) {
+    if ($f.group -ne 'core' -and $selected -notcontains $f.group) { continue }
     if (-not $f.url.StartsWith('https://cdn.modrinth.com/')) { throw "清单里有非 Modrinth 地址: $($f.url)" }
-    Install-File $f.url (Join-Path $inst "$kind\$(Split-Path $f.file -Leaf)") $f.sha1
+    $leaf = Split-Path $f.file -Leaf
+    Install-File $f.url (Join-Path $inst "$kind\$leaf") $f.sha1
+    $installed += "$kind/$leaf"
   }
 }
-# 上次由本脚本装、这次清单里没有的模组挪到备份；自己另外装的不动
-$now = @($pack.client.mods | ForEach-Object { $_.file })
-foreach ($name in $old) {
-  if ($name -and ($now -notcontains $name)) {
-    $p = Join-Path $inst "mods\$(Split-Path $name -Leaf)"
-    if (Test-Path -LiteralPath $p) { Move-Item -LiteralPath $p -Destination (Join-Path $inst 'mods-backup') -Force; Write-Host "  移除旧版 $name" }
+# 上次由本脚本装、这次不需要的挪到备份；自己另外装的不动
+$old = @()
+if ($state) {
+  if ($state.PSObject.Properties.Name -contains 'files') { $old = @($state.files) } else { $old = @($state.mods | ForEach-Object { "mods/$_" }) }
+}
+foreach ($rel in $old) {
+  if ($rel -and ($installed -notcontains $rel)) {
+    $parts = $rel.Split('/')
+    if ($kinds -notcontains $parts[0]) { continue }
+    $p = Join-Path $inst "$($parts[0])\$(Split-Path $parts[-1] -Leaf)"
+    if (Test-Path -LiteralPath $p) { Move-Item -LiteralPath $p -Destination (Join-Path $inst 'pack-backup') -Force; Write-Host "  移除  $($parts[-1])" }
   }
 }
-[IO.File]::WriteAllText($stateFile, (@{ version = $pack.version; mods = $now } | ConvertTo-Json), $utf8)
+[IO.File]::WriteAllText($stateFile, (@{ version = $pack.version; groups = $selected; knownGroups = $allGroups; files = $installed } | ConvertTo-Json), $utf8)
 
-# 4. 默认设置（只在没有时写入，不覆盖自己改过的）
+# 默认设置（不覆盖自己改过的）
+$rps = @($installed | Where-Object { $_ -like 'resourcepacks/*' } | ForEach-Object { '"file/' + $_.Split('/')[1] + '"' })
 $opt = Join-Path $inst 'options.txt'
 if (-not (Test-Path $opt)) {
-  $rp = ($pack.client.resourcepacks | ForEach-Object { '"file/' + $_.file + '"' }) -join ','
-  [IO.File]::WriteAllText($opt, "version:5141`nlang:zh_cn`nresourcePacks:[`"vanilla`",$rp]`n", $utf8)
-}
-$iris = Join-Path $inst 'config\iris.properties'
-if (-not (Test-Path $iris)) { [IO.File]::WriteAllText($iris, "enableShaders=false`nshaderPack=$($pack.client.shaderpacks[0].file)`n", $utf8) }
-# 关掉 Distant Horizons 的静默自动更新（网速慢时会让游戏卡死闪退）
-$dh = Join-Path $inst 'config\DistantHorizons.toml'
-if (-not (Test-Path $dh)) {
-  [IO.File]::WriteAllText($dh, "_version = 6`n`n[client]`n`t[client.advanced]`n`t`t[client.advanced.autoUpdater]`n`t`t`tenableSilentUpdates = false`n", $utf8)
+  [IO.File]::WriteAllText($opt, "version:5141`nlang:zh_cn`nresourcePacks:[$((@('"vanilla"') + $rps) -join ',')]`n", $utf8)
 } else {
-  $t = [IO.File]::ReadAllText($dh)
-  [IO.File]::WriteAllText($dh, ($t -replace 'enableSilentUpdates\s*=\s*true', 'enableSilentUpdates = false'), $utf8)
+  # 新装上的材质包自动启用
+  $lines = @([IO.File]::ReadAllLines($opt, $utf8))
+  for ($n = 0; $n -lt $lines.Count; $n++) {
+    if ($lines[$n] -like 'resourcePacks:[[]*') {
+      foreach ($rp in $rps) {
+        $isNew = $old -notcontains ('resourcepacks/' + $rp.Substring(6).TrimEnd('"'))
+        if ($isNew -and -not $lines[$n].Contains($rp)) { $lines[$n] = ($lines[$n].TrimEnd(']') + ",$rp]").Replace('[,', '[') }
+      }
+    }
+  }
+  [IO.File]::WriteAllLines($opt, [string[]]$lines, $utf8)
+}
+$shader = @($pack.client.shaderpacks)[0].file
+$iris = Join-Path $inst 'config\iris.properties'
+if ($selected -contains 'shaders' -and -not (Test-Path $iris)) { [IO.File]::WriteAllText($iris, "enableShaders=false`nshaderPack=$shader`n", $utf8) }
+# 关掉超远视距模组的静默自动更新（网速慢时会让游戏卡死闪退）
+if ($selected -contains 'horizons') {
+  $dh = Join-Path $inst 'config\DistantHorizons.toml'
+  if (-not (Test-Path $dh)) {
+    [IO.File]::WriteAllText($dh, "_version = 6`n`n[client]`n`t[client.advanced]`n`t`t[client.advanced.autoUpdater]`n`t`t`tenableSilentUpdates = false`n", $utf8)
+  } else {
+    $t = [IO.File]::ReadAllText($dh)
+    [IO.File]::WriteAllText($dh, ($t -replace 'enableSilentUpdates\s*=\s*true', 'enableSilentUpdates = false'), $utf8)
+  }
 }
 
 # 服务器列表 servers.dat（NBT 格式）
@@ -137,19 +233,17 @@ if (-not (Test-Path $sd)) {
 $pclIni = Join-Path $inst 'PCL\Setup.ini'
 if (-not (Test-Path $pclIni)) { [IO.File]::WriteAllText($pclIni, "VersionArgumentIndieV2:True`r`nVersionArgumentIndie:1`r`n", $utf8) }
 
-# 5. 官方启动器里加一个配置
+# 官方启动器里加一个配置
 $lp = Join-Path $McDir 'launcher_profiles.json'
-if (Test-Path $lp) {
-  Copy-Item -LiteralPath $lp -Destination "$lp.bak" -Force
-  $j = Get-Content -LiteralPath $lp -Raw -Encoding UTF8 | ConvertFrom-Json
-  $ram = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB
-  $xmx = if ($ram -ge 12) { '-Xmx4G' } else { '-Xmx3G' }
-  $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.000Z')
-  $entry = [pscustomobject]@{ name = $serverName; type = 'custom'; icon = 'Grass'; created = $stamp; lastUsed = $stamp; lastVersionId = $id; gameDir = $inst; javaArgs = $xmx }
-  $j.profiles | Add-Member -NotePropertyName 'mc-server-pack' -NotePropertyValue $entry -Force
-  [IO.File]::WriteAllText($lp, ($j | ConvertTo-Json -Depth 20), $utf8)
-}
+Copy-Item -LiteralPath $lp -Destination "$lp.bak" -Force
+$j = Get-Content -LiteralPath $lp -Raw -Encoding UTF8 | ConvertFrom-Json
+$ram = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB
+$xmx = if ($ram -ge 12) { '-Xmx4G' } else { '-Xmx3G' }
+$stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.000Z')
+$entry = [pscustomobject]@{ name = $serverName; type = 'custom'; icon = 'Grass'; created = $stamp; lastUsed = $stamp; lastVersionId = $id; gameDir = $inst; javaArgs = $xmx }
+$j.profiles | Add-Member -NotePropertyName 'mc-server-pack' -NotePropertyValue $entry -Force
+[IO.File]::WriteAllText($lp, ($j | ConvertTo-Json -Depth 20), $utf8)
 
 Write-Host ''
-Write-Host "安装完成。打开官方启动器选「$serverName」，或在 PCL 里选「$id」启动。" -ForegroundColor Green
+Write-Host "安装完成。打开官方启动器选「$serverName」启动（第一次会自动下载游戏本体，需要等一会）。" -ForegroundColor Green
 Write-Host "多人游戏里已经有服务器「$serverName」($serverAddr)。连接前请打开 Tailscale。"
