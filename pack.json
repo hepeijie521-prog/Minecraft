@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "name": "mc-server-pack",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "updated": "2026-12-25",
   "minecraft": "26.4.1",
   "fabricLoader": "0.20.1",
@@ -16,6 +16,50 @@
   ],
   "client": {
     "mods": [
+      {
+        "file": "weaponsexpanded_26.4_2.1.4.1_fabric.jar",
+        "group": "core",
+        "projectId": "8pBLL0kb",
+        "version": "2.1.4.1",
+        "url": "https://cdn.modrinth.com/data/8pBLL0kb/versions/TLeHHreb/weaponsexpanded_26.4_2.1.4.1_fabric.jar",
+        "sha1": "bf6e0a5246db51fbfef82a6f7c9e0a977787969f",
+        "size": 637260,
+        "side": "both",
+        "note": "Weapons Expanded，新武器和附魔"
+      },
+      {
+        "file": "weaponmod-fabric-26.4-1.26.1.jar",
+        "group": "core",
+        "projectId": "MCF15nCy",
+        "version": "Fabric-26.4-1.26.1",
+        "url": "https://cdn.modrinth.com/data/MCF15nCy/versions/7pSEVWuh/weaponmod-fabric-26.4-1.26.1.jar",
+        "sha1": "cc20a8ba21b513d18ab7ec276d7d3c147988a03e",
+        "size": 866841,
+        "side": "both",
+        "note": "Balkon's WeaponMod，长矛、戟、火枪等"
+      },
+      {
+        "file": "architectury-fabric-23.3.6.jar",
+        "group": "core",
+        "projectId": "lhGA9TYQ",
+        "version": "23.3.6+fabric",
+        "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/QlKFQWl8/architectury-fabric-23.3.6.jar",
+        "sha1": "3ab6249cf538726a517286508d3060dfc5a96130",
+        "size": 668773,
+        "side": "both",
+        "note": "Architectury，武器模组前置库"
+      },
+      {
+        "file": "cloth-config-fabric-26.4.173.jar",
+        "group": "core",
+        "projectId": "9s6osm5g",
+        "version": "26.4.173+fabric",
+        "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/FFM7lJli/cloth-config-fabric-26.4.173.jar",
+        "sha1": "44656f1ca921a2847c18b8e4ae09cd5f6372b4c3",
+        "size": 1134145,
+        "side": "both",
+        "note": "Cloth Config，武器模组前置库"
+      },
       {
         "file": "fabric-api-0.170.1+26.4.1.jar",
         "group": "core",
@@ -222,6 +266,46 @@
   },
   "server": {
     "mods": [
+      {
+        "file": "weaponsexpanded_26.4_2.1.4.1_fabric.jar",
+        "projectId": "8pBLL0kb",
+        "version": "2.1.4.1",
+        "url": "https://cdn.modrinth.com/data/8pBLL0kb/versions/TLeHHreb/weaponsexpanded_26.4_2.1.4.1_fabric.jar",
+        "sha1": "bf6e0a5246db51fbfef82a6f7c9e0a977787969f",
+        "size": 637260,
+        "side": "both",
+        "note": "Weapons Expanded，新武器和附魔"
+      },
+      {
+        "file": "weaponmod-fabric-26.4-1.26.1.jar",
+        "projectId": "MCF15nCy",
+        "version": "Fabric-26.4-1.26.1",
+        "url": "https://cdn.modrinth.com/data/MCF15nCy/versions/7pSEVWuh/weaponmod-fabric-26.4-1.26.1.jar",
+        "sha1": "cc20a8ba21b513d18ab7ec276d7d3c147988a03e",
+        "size": 866841,
+        "side": "both",
+        "note": "Balkon's WeaponMod，长矛、戟、火枪等"
+      },
+      {
+        "file": "architectury-fabric-23.3.6.jar",
+        "projectId": "lhGA9TYQ",
+        "version": "23.3.6+fabric",
+        "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/QlKFQWl8/architectury-fabric-23.3.6.jar",
+        "sha1": "3ab6249cf538726a517286508d3060dfc5a96130",
+        "size": 668773,
+        "side": "both",
+        "note": "Architectury，武器模组前置库"
+      },
+      {
+        "file": "cloth-config-fabric-26.4.173.jar",
+        "projectId": "9s6osm5g",
+        "version": "26.4.173+fabric",
+        "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/FFM7lJli/cloth-config-fabric-26.4.173.jar",
+        "sha1": "44656f1ca921a2847c18b8e4ae09cd5f6372b4c3",
+        "size": 1134145,
+        "side": "both",
+        "note": "Cloth Config，武器模组前置库"
+      },
       {
         "file": "fabric-api-0.170.1+26.4.1.jar",
         "projectId": "P7dR8mSH",

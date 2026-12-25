@@ -28,7 +28,7 @@
 
 ## 模组清单
 
-**必装（进服需要）**：Fabric API、农夫乐事（Farmer's Delight Refabricated）、生态（Ecologics）
+**必装（进服需要）**：Fabric API、农夫乐事（Farmer's Delight Refabricated）、生态（Ecologics）、武器（Balkon's WeaponMod、Weapons Expanded 及前置库）
 
 **可选**
 
