@@ -13,3 +13,26 @@
 - 每次清单变化提交一次，提交信息写清楚改了什么
 - `pack.json` 里的 `version` 与 git 标签保持一致（如 `v0.1.0`）
 - 朋友那边 `git pull` 就能拿到最新清单
+
+## 0.2.0 — 2026-12-25
+
+新增冒险探索、烹饪、领地保护和客户端便利模组。
+
+### 双方都装（服务端 + 客户端）
+- Farmer's Delight Refabricated 26.4-3.6.32（农夫乐事：作物、厨具、料理）
+- Ecologics 2.8.2-NeoFab（生态：小动物、食物、方块）
+
+### 仅服务端
+- Terralith 3.0.0+26.4（大量新生物群系和地形，只影响新生成区块）
+- Lithostitched 2.0.9（Terralith 前置）
+- Structory 1.3.18+26.4（小型遗迹和塔楼结构）
+- Universal Graves 3.14.1（墓碑，死亡后保留物品）
+- Polymer 0.19.1（墓碑前置）
+
+### 仅客户端
+- Inventory Profiles Next 2.3.9 + libIPN 6.10.0 + Fabric Language Kotlin 1.14.4（一键整理背包和箱子）
+- Jade 26.4.3（准星方块/生物信息）
+- Xaero's Minimap 26.6.4 + Xaero's World Map 1.47.5（小地图和世界地图）
+
+### 其他
+- Distant Horizons 更新为 3.5.0-26.4.1（原生支持 26.4.1），移除旧版的依赖覆盖配置

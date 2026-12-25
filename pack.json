@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "mc-server-pack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "updated": "2026-12-25",
   "minecraft": "26.4.1",
   "fabricLoader": "0.20.1",
@@ -58,14 +58,94 @@
         "note": "实体纹理特性，Fresh Animations 依赖"
       },
       {
-        "file": "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "file": "DistantHorizons-3.5.0-26.4.1-fabric-neoforge.jar",
         "projectId": "uCdwusMi",
-        "version": "3.4.1-26.4",
-        "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/6z84fgxm/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
-        "sha1": "4e1e909082625634e6600139dae522cef342d940",
-        "size": 29730037,
+        "version": "3.5.0-26.4.1",
+        "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/uKIztHql/DistantHorizons-3.5.0-26.4.1-fabric-neoforge.jar",
+        "sha1": "0a19a29760b2bef21fb5eeab5a3b69f6692e2ef9",
+        "size": 29832332,
         "side": "client",
-        "note": "遥远的地平线。官方只标 26.4，需配合下方 overrides 里的依赖覆盖文件才能在 26.4.1 加载"
+        "note": "遥远的地平线，原生支持 26.4.1。已关闭静默自动更新，更新请手动替换 jar"
+      },
+      {
+        "file": "FarmersDelight-26.4-3.6.32+refabricated.jar",
+        "projectId": "7vxePowz",
+        "version": "26.4-3.6.32",
+        "url": "https://cdn.modrinth.com/data/7vxePowz/versions/TdhT3zvl/FarmersDelight-26.4-3.6.32%2Brefabricated.jar",
+        "sha1": "9126527c196fffcb25f6ac920f5ce2b7fe02e004",
+        "size": 3502672,
+        "side": "both",
+        "note": "农夫乐事，新增作物、厨具和料理，双方都要装"
+      },
+      {
+        "file": "Ecologics-NeoFab-26.4.1-2.8.2.jar",
+        "projectId": "NCKpPR0Z",
+        "version": "2.8.2-NeoFab",
+        "url": "https://cdn.modrinth.com/data/NCKpPR0Z/versions/XZRJidli/Ecologics-NeoFab-26.4.1-2.8.2.jar",
+        "sha1": "108ad3b922df39a6ccc84a23182eca53ac95f4f7",
+        "size": 2235139,
+        "side": "both",
+        "note": "生态，新增小动物和食物，双方都要装"
+      },
+      {
+        "file": "InventoryProfilesNext-fabric-26.4-2.3.9.jar",
+        "projectId": "O7RBXm3n",
+        "version": "fabric-26.4-2.3.9",
+        "url": "https://cdn.modrinth.com/data/O7RBXm3n/versions/Nyufk2lE/InventoryProfilesNext-fabric-26.4-2.3.9.jar",
+        "sha1": "042195f1707392af3326aec6d755257b50e7282f",
+        "size": 1488113,
+        "side": "client",
+        "note": "一键整理背包和箱子"
+      },
+      {
+        "file": "libIPN-fabric-26.4-6.10.0.jar",
+        "projectId": "onSQdWhM",
+        "version": "fabric-26.4-6.10.0",
+        "url": "https://cdn.modrinth.com/data/onSQdWhM/versions/wOBBq4h9/libIPN-fabric-26.4-6.10.0.jar",
+        "sha1": "2ddb766788adf6c1fe8ceede7bf7bd605a0f7eeb",
+        "size": 649624,
+        "side": "client",
+        "note": "Inventory Profiles Next 前置库"
+      },
+      {
+        "file": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "projectId": "Ha28R6CL",
+        "version": "1.14.4+kotlin.2.5.0",
+        "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+        "sha1": "0f6486d270a42d8004139b593fee2367756a3b2b",
+        "size": 8344584,
+        "side": "client",
+        "note": "前置库，libIPN 需要"
+      },
+      {
+        "file": "Jade-mc26.4-Fabric-26.4.3.jar",
+        "projectId": "nvQzSEkH",
+        "version": "26.4.3+fabric",
+        "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/cyoM09gp/Jade-mc26.4-Fabric-26.4.3.jar",
+        "sha1": "e3453aad242374810806e2c28e4a6930ae3484e6",
+        "size": 1117821,
+        "side": "client",
+        "note": "准星看方块和生物的信息"
+      },
+      {
+        "file": "xaerominimap-fabric-26.4-26.6.4.jar",
+        "projectId": "1bokaNcj",
+        "version": "fabric-26.4-26.6.4",
+        "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/RtnsXSIr/xaerominimap-fabric-26.4-26.6.4.jar",
+        "sha1": "c63057094c5c95c47ef34567beb400d64af11292",
+        "size": 2214130,
+        "side": "client",
+        "note": "Xaero 的小地图"
+      },
+      {
+        "file": "xaeroworldmap-fabric-26.4-1.47.5.jar",
+        "projectId": "NcUtCpym",
+        "version": "fabric-26.4-1.47.5",
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/b2k8JmOb/xaeroworldmap-fabric-26.4-1.47.5.jar",
+        "sha1": "dbfbf9ca28a9781edc015453199c0b75d066ba29",
+        "size": 1479621,
+        "side": "client",
+        "note": "Xaero 的世界地图"
       }
     ],
     "resourcepacks": [
@@ -114,27 +194,88 @@
     ]
   },
   "server": {
-    "mods": []
-  },
-  "overrides": [
-    {
-      "path": "config/fabric_loader_dependencies.json",
-      "sha1": "695145a3c6cc187aac2e595124c233b50aaebcbe",
-      "content": {
-        "version": 1,
-        "overrides": {
-          "distanthorizons": {
-            "depends": {
-              "fabricloader": ">=0.20.1",
-              "fabric-api-base": "*",
-              "fabric-lifecycle-events-v1": "*",
-              "fabric-resource-loader-v0": "*",
-              "minecraft": ">=26.4 <26.5",
-              "java": ">=25"
-            }
-          }
-        }
+    "mods": [
+      {
+        "file": "fabric-api-0.170.1+26.4.1.jar",
+        "projectId": "P7dR8mSH",
+        "version": "0.170.1+26.4.1",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+        "sha1": "d78a69488620b6a8b3cd890c750adc2ebd03b312",
+        "size": 1846734,
+        "side": "both",
+        "note": "Fabric API 前置库"
+      },
+      {
+        "file": "FarmersDelight-26.4-3.6.32+refabricated.jar",
+        "projectId": "7vxePowz",
+        "version": "26.4-3.6.32",
+        "url": "https://cdn.modrinth.com/data/7vxePowz/versions/TdhT3zvl/FarmersDelight-26.4-3.6.32%2Brefabricated.jar",
+        "sha1": "9126527c196fffcb25f6ac920f5ce2b7fe02e004",
+        "size": 3502672,
+        "side": "both",
+        "note": "农夫乐事"
+      },
+      {
+        "file": "Ecologics-NeoFab-26.4.1-2.8.2.jar",
+        "projectId": "NCKpPR0Z",
+        "version": "2.8.2-NeoFab",
+        "url": "https://cdn.modrinth.com/data/NCKpPR0Z/versions/XZRJidli/Ecologics-NeoFab-26.4.1-2.8.2.jar",
+        "sha1": "108ad3b922df39a6ccc84a23182eca53ac95f4f7",
+        "size": 2235139,
+        "side": "both",
+        "note": "生态"
+      },
+      {
+        "file": "Terralith-v3.0.0+26.4-Fabric.jar",
+        "projectId": "8oi3bsk5",
+        "version": "3.0.0+26.4",
+        "url": "https://cdn.modrinth.com/data/8oi3bsk5/versions/yyBrw40Z/Terralith-v3.0.0%2B26.4-Fabric.jar",
+        "sha1": "1df0b87fda21f3e60d0d0ea6cab0a997a6959e92",
+        "size": 3598708,
+        "side": "server",
+        "note": "Terralith，新增大量生物群系与地形，只影响新生成的区块"
+      },
+      {
+        "file": "lithostitched-2.0.9-fabric-26.4.jar",
+        "projectId": "XaDC71GB",
+        "version": "2.0.9-fabric-26.4",
+        "url": "https://cdn.modrinth.com/data/XaDC71GB/versions/acSsBxLl/lithostitched-2.0.9-fabric-26.4.jar",
+        "sha1": "416d3618a84ab5b98b2793fcbc887055fad2cb4e",
+        "size": 1058594,
+        "side": "server",
+        "note": "Terralith 前置库"
+      },
+      {
+        "file": "Structory_26.4_v1.3.18+26.4.jar",
+        "projectId": "aKCwCJlY",
+        "version": "1.3.18+26.4",
+        "url": "https://cdn.modrinth.com/data/aKCwCJlY/versions/K8fQA6YD/Structory_26.4_v1.3.18%2B26.4.jar",
+        "sha1": "c30505f67cd716a62f64d4f97dc12350df7435e3",
+        "size": 1261904,
+        "side": "server",
+        "note": "Structory，新增小型遗迹和塔楼结构"
+      },
+      {
+        "file": "graves-3.14.1+26.4.1.jar",
+        "projectId": "yn9u3ypm",
+        "version": "3.14.1+26.4.1",
+        "url": "https://cdn.modrinth.com/data/yn9u3ypm/versions/PNVLlaQv/graves-3.14.1%2B26.4.1.jar",
+        "sha1": "109cf33627b2bf40e97c8d8858a6766607cb9e40",
+        "size": 770935,
+        "side": "server",
+        "note": "Universal Graves 墓碑，玩家死亡后原地生成墓碑保存物品"
+      },
+      {
+        "file": "polymer-bundled-0.19.1+26.4.1.jar",
+        "projectId": "xGdtZczs",
+        "version": "0.19.1+26.4.1",
+        "url": "https://cdn.modrinth.com/data/xGdtZczs/versions/OquOpVc8/polymer-bundled-0.19.1%2B26.4.1.jar",
+        "sha1": "5201fec51e2267d3ec04b27b65eac0f81c25ee6e",
+        "size": 1446929,
+        "side": "server",
+        "note": "Polymer，墓碑模组的前置库"
       }
-    }
-  ]
+    ]
+  },
+  "overrides": []
 }
