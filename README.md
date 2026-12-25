@@ -1,45 +1,35 @@
-# mc-server-pack
-
-Minecraft 联机服的客户端清单仓库。
+# 朋友服客户端
 
 - 游戏版本：Minecraft **26.4.1** + Fabric Loader **0.20.1**
-- 服务器地址：`100.86.155.92:25565`（Tailscale 虚拟局域网内）
-- `pack.json`：本仓库的唯一数据文件。记录客户端需要装的模组、材质包、光影，以及每个文件的下载地址和 SHA1 校验值。
+- 服务器地址：`100.86.155.92:25565`（需要 Tailscale）
+- 需要：Windows 电脑、正版 Java 版账号
 
-## 目录结构
+## 朋友安装步骤
 
-```
-pack.json      本次版本的客户端清单
-README.md      本说明
-```
+1. **装原版游戏**：打开官方启动器，把 **26.4.1** 启动一次，进到主菜单后关掉。
+2. **下载本仓库**：页面上点绿色 **Code → Download ZIP**，解压。
+3. **双击 `一键安装.bat`**。如果 Windows 弹出“已保护你的电脑”，点“更多信息 → 仍要运行”。下载慢时开着代理；中途失败就再双击一次。
+4. **装 Tailscale**：https://tailscale.com/download ，用自己的账号登录，再打开服主发给你的分享链接点接受。
+5. **把游戏 ID 发给服主**，加白名单。
+6. 打开官方启动器，选 **朋友服** 启动 → 多人游戏 → 朋友服。
 
-## 另一台电脑怎么连上这个仓库
+光影默认关闭，游戏里按 `K` 开启。电脑比较旧的话，保持关闭。
 
-需要先装 **Git for Windows**：https://git-scm.com/download/win ，安装时一路默认下一步即可。
+## 以后更新
 
-然后在 PowerShell 里运行：
+服主说更新了，关掉游戏，再双击一次 `一键安装.bat`。脚本会自动取最新清单，只下载变化的文件。
 
-```powershell
-cd $env:USERPROFILE
-git clone https://github.com/hepeijie521-prog/Minecraft.git
-cd mc-server-pack
-```
+## 用智能体安装
 
-如果直接连 GitHub 很慢或失败，把地址换成加速通道：
+把这句话发给你的智能体：
 
-```powershell
-git clone https://gh-proxy.com/https://github.com/hepeijie521-prog/Minecraft.git
-```
+> 读一下 https://github.com/hepeijie521-prog/Minecraft 里的 skills/sync-mc-pack/SKILL.md，帮我装好客户端。
 
-不想装 Git 也可以：在 GitHub 仓库页面点绿色 **Code → Download ZIP**，解压就是同样的内容。
+## 文件说明
 
-以后更新了清单，在仓库目录里执行 `git pull` 就能拿到最新版本。
-
-## 清单里字段的含义
-
-- `client.mods`：客户端要放进 `mods` 文件夹的模组
-- `client.resourcepacks`：材质包，放进 `resourcepacks`
-- `client.shaderpacks`：光影包，放进 `shaderpacks`
-- `overrides`：需要写入的配置文件（例如 Distant Horizons 的版本依赖覆盖）
-- `side`：`client` 表示只有客户端需要；以后加了内容类模组会出现 `both`（双方都要装）
-- `sha1`：文件校验值，下载完用来确认文件完整
+| 文件 | 作用 |
+|---|---|
+| `pack.json` | 模组清单：版本、下载地址、SHA1 |
+| `install.ps1` / `一键安装.bat` | 安装和更新脚本 |
+| `skills/sync-mc-pack/SKILL.md` | 给智能体的操作说明 |
+| `CHANGELOG.md` | 更新记录 |

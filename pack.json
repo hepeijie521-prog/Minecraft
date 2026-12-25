@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "mc-server-pack",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "updated": "2026-12-25",
   "minecraft": "26.4.1",
   "fabricLoader": "0.20.1",
