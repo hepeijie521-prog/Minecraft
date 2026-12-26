@@ -57,3 +57,10 @@
 
 - 新增必装（双方都装）：Balkon's WeaponMod 1.26.1（长矛、戟、火枪等）、Weapons Expanded 2.1.4.1
 - 前置库：Architectury 23.3.6、Cloth Config 26.4.173
+
+## 0.5.0 — 2026-12-26
+
+- 清单新增 `launchers.pcl`：PCL 2.99.2.0 官方发布包，固定到 Meloong-Git/PCL 提交 `7076393d`，带 zip 和 exe 的 SHA256
+- `install.ps1` 自动下载、校验、安装 PCL 到 `%LOCALAPPDATA%\Programs\PCL`，建桌面快捷方式，写 PCL 配置默认选中本服版本；`-NoPcl` 可跳过
+- 下载在系统代理不可用时自动改走直连；`-Check` 增加 `pclInstalled`
+- skill 和 README 补充 PCL 安装与登录说明

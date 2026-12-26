@@ -3,10 +3,14 @@
 #   -List           只列出可选项，输出 JSON
 #   -Groups "a,b"   指定可选项；也可以是 all 或 none。不指定则沿用上次，第一次用默认
 #   -Ask            在窗口里询问可选项
+#   -NoPcl          不安装 PCL 启动器
 param(
   [string]$McDir = (Join-Path $env:APPDATA '.minecraft'),
   [string]$Groups,
-  [switch]$Ask, [switch]$Check, [switch]$List, [switch]$Offline
+  [switch]$Ask, [switch]$Check, [switch]$List, [switch]$Offline,
+  [switch]$NoPcl, [switch]$NoShortcut,
+  [string]$PclDir = (Join-Path $env:LOCALAPPDATA 'Programs\PCL'),
+  [string]$PclDataDir = (Join-Path $env:APPDATA 'PCL')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,14 +30,65 @@ $inet = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Intern
 if ($inet.ProxyEnable -eq 1 -and $inet.ProxyServer -match '^[\w\.\-]+:\d+$') { $proxy = "http://$($inet.ProxyServer)" }
 
 function Invoke-Download([string]$url, [string]$dest) {
-  $a = @('-fsSL', '--retry', '3', '--connect-timeout', '20', '--speed-limit', '1000', '--speed-time', '60', '-A', 'mc-server-pack', '-o', $dest, $url)
-  if ($proxy) { $a = @('-x', $proxy) + $a }
-  & curl.exe @a
+  $a = @('-fsSL', '--connect-timeout', '20', '--speed-limit', '1000', '--speed-time', '60', '-A', 'mc-server-pack', '-o', $dest)
+  # 有系统代理先走代理；代理坏了（握手失败、端口不通）就改走直连
+  if ($proxy) {
+    & curl.exe @('-x', $proxy, '--max-time', '300') @a @($url)
+    if ($LASTEXITCODE -eq 0) { return $true }
+  }
+  & curl.exe @('--retry', '3', '--max-time', '900') @a @($url)
   return ($LASTEXITCODE -eq 0)
 }
 
 function Test-Sha1([string]$path, [string]$sha1) {
   return (Test-Path -LiteralPath $path) -and ((Get-FileHash -LiteralPath $path -Algorithm SHA1).Hash -eq $sha1)
+}
+
+function Test-Sha256([string]$path, [string]$sha256) {
+  return (Test-Path -LiteralPath $path) -and ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -eq $sha256)
+}
+
+function Install-Pcl {
+  $p = $pack.launchers.pcl
+  if (-not $p) { return $null }
+  $exePath = Join-Path $PclDir $p.exe
+  if (Test-Sha256 $exePath $p.exeSha256) {
+    Write-Host "  已有  PCL $($p.version)"
+  } else {
+    New-Item -ItemType Directory -Force -Path $PclDir | Out-Null
+    $zip = Join-Path $env:TEMP ("pcl-" + [guid]::NewGuid().ToString('N') + '.zip')
+    $ok = $false
+    foreach ($u in @($p.mirror, $p.url)) {
+      if ($u -and (Invoke-Download $u $zip) -and (Test-Sha256 $zip $p.sha256)) { $ok = $true; break }
+    }
+    if (-not $ok) { Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue; throw '下载 PCL 失败。请检查网络后重新运行。' }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $z = [IO.Compression.ZipFile]::OpenRead($zip)
+    try {
+      $entry = @($z.Entries | Where-Object { $_.FullName -eq $p.exe })[0]
+      if (-not $entry) { throw 'PCL 压缩包里没有找到启动器程序。' }
+      $new = "$exePath.new"
+      [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $new, $true)
+    } finally { $z.Dispose(); Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue }
+    if (-not (Test-Sha256 $new $p.exeSha256)) { Remove-Item -LiteralPath $new -Force; throw 'PCL 校验失败，文件可能被篡改或不完整。' }
+    Move-Item -LiteralPath $new -Destination $exePath -Force
+    Write-Host "  下载  PCL $($p.version)"
+  }
+  if (-not $NoShortcut) {
+    $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Plain Craft Launcher 2.lnk'
+    $ws = New-Object -ComObject WScript.Shell
+    $s = $ws.CreateShortcut($lnk)
+    $s.TargetPath = $exePath; $s.WorkingDirectory = $PclDir; $s.IconLocation = "$exePath,0"
+    $s.Save()
+  }
+  # 让 PCL 打开时就用这个游戏目录，并默认选中本服的版本
+  New-Item -ItemType Directory -Force -Path $PclDataDir | Out-Null
+  $setup = Join-Path $PclDataDir 'Setup.ini'
+  if (-not (Test-Path -LiteralPath $setup)) { [IO.File]::WriteAllText($setup, "LaunchFolderSelect:$McDir\`r`n", $utf8) }
+  $ini = Join-Path $McDir 'PCL.ini'
+  $lines = @(); if (Test-Path -LiteralPath $ini) { $lines = @(Get-Content -LiteralPath $ini -Encoding UTF8 | Where-Object { $_ -notlike 'Version:*' }) }
+  [IO.File]::WriteAllLines($ini, [string[]]($lines + "Version:$id"), $utf8)
+  return $exePath
 }
 
 function Install-File([string]$url, [string]$dest, [string]$sha1) {
@@ -90,7 +145,8 @@ if ($Check) {
     installedVersion = $(if ($state) { $state.version } else { $null })
     launcherReady    = (Test-Path (Join-Path $McDir 'launcher_profiles.json'))
     vanillaInstalled = (Test-Path (Join-Path $McDir "versions\$mc\$mc.jar"))
-    gameRunning      = [bool](Get-Process javaw, Minecraft, MinecraftLauncher -ErrorAction SilentlyContinue)
+    gameRunning      = [bool](Get-Process javaw, Minecraft, MinecraftLauncher, 'Plain Craft Launcher 2' -ErrorAction SilentlyContinue)
+    pclInstalled     = [bool]($pack.launchers.pcl -and (Test-Path -LiteralPath (Join-Path $PclDir $pack.launchers.pcl.exe)))
     tailscaleInstalled = (Test-Path $ts)
     tailscaleState   = $tsState
     serverReachable  = $reach
@@ -244,6 +300,16 @@ $entry = [pscustomobject]@{ name = $serverName; type = 'custom'; icon = 'Grass';
 $j.profiles | Add-Member -NotePropertyName 'mc-server-pack' -NotePropertyValue $entry -Force
 [IO.File]::WriteAllText($lp, ($j | ConvertTo-Json -Depth 20), $utf8)
 
+# PCL 启动器
+$pclExe = $null
+if (-not $NoPcl -and $pack.launchers.pcl) {
+  Write-Host '安装 PCL 启动器...'
+  $pclExe = Install-Pcl
+}
+
 Write-Host ''
-Write-Host "安装完成。打开官方启动器选「$serverName」启动（第一次会自动下载游戏本体，需要等一会）。" -ForegroundColor Green
+Write-Host "安装完成。启动方式（任选其一）：" -ForegroundColor Green
+if ($pclExe) { Write-Host "  · PCL：双击桌面的 Plain Craft Launcher 2，用微软账号登录后选「$id」启动" }
+Write-Host "  · 官方启动器：选「$serverName」启动"
+Write-Host '第一次启动会自动下载游戏本体（约几十到几百 MB），需要等一会。'
 Write-Host "多人游戏里已经有服务器「$serverName」($serverAddr)。连接前请打开 Tailscale。"

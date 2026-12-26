@@ -1,10 +1,23 @@
 {
   "schema": 2,
   "name": "mc-server-pack",
-  "version": "0.4.0",
-  "updated": "2026-12-25",
+  "version": "0.5.0",
+  "updated": "2026-12-26",
   "minecraft": "26.4.1",
   "fabricLoader": "0.20.1",
+  "launchers": {
+    "pcl": {
+      "version": "2.99.2.0",
+      "commit": "7076393d4d9b1181e6f0fc17b53dd076d308192d",
+      "url": "https://raw.githubusercontent.com/Meloong-Git/PCL/7076393d4d9b1181e6f0fc17b53dd076d308192d/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88.zip",
+      "mirror": "https://gh-proxy.com/https://raw.githubusercontent.com/Meloong-Git/PCL/7076393d4d9b1181e6f0fc17b53dd076d308192d/%E6%9C%80%E6%96%B0%E6%AD%A3%E5%BC%8F%E7%89%88.zip",
+      "sha256": "94222dad42a1027a12cbb290f6e75dd4359bcda5630d78b06253c593b22c8a85",
+      "size": 2704499,
+      "exe": "Plain Craft Launcher 2.exe",
+      "exeSha256": "8799c6f7dcfd09f02f3f9c74bcda03740210248798702094bca4c08bbfd8f985",
+      "note": "PCL 官方发布包（Meloong-Git/PCL 仓库根目录，固定提交），解压出单个 exe"
+    }
+  },
   "groups": [
     {"id": "sodium", "category": "画面", "name": "钠（提升帧数）", "desc": "推荐所有人装", "default": true},
     {"id": "shaders", "category": "画面", "name": "光影", "desc": "画面更好看，需要独立显卡，会自动带上钠", "default": true, "requires": ["sodium"]},
